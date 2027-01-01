@@ -6,7 +6,7 @@ export default async req => {
   if (req.method !== 'GET') return rep(405, {});
   const cle = process.env.TAVILY_KEY, q = (new URL(req.url).searchParams.get('q') || '').replace(/\s+/g, ' ').trim().slice(0, 160);
   if (!cle) return rep(501, { erreur: 'pas de clé' });
-  if (o ? !PERMIS.includes(o) : req.headers.get('sec-fetch-site') !== 'same-origin') return rep(403, {});
+  if (o ? !PERMIS.includes(o) : req.headers.get('sec-fetch-site') !== 'same-origin' && !(req.headers.get('referer') || '').startsWith(PERMIS[1] + '/')) return rep(403, {});
   if (q.length < 6 || !/^vin /.test(q)) return rep(400, {});
   try {
     const r = await fetch('https://api.tavily.com/search', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cle }, body: JSON.stringify({ query: q, search_depth: 'basic', max_results: 8, include_images: true, country: 'france' }), signal: AbortSignal.timeout(9000) });
